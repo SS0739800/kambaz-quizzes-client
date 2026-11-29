@@ -1,29 +1,27 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { FaUserCircle } from "react-icons/fa";
-import * as db from "../../../../database";
-import { useEnrollmentsStore } from "../../../../store/enrollmentsStore";
+import * as client from "../../../client";
 import { emptyUser, type User } from "../../../../account/AccountContext";
 
 export default function PeopleTable() {
   const { cid } = useParams();
   const courseId = String(cid);
-  const [users, setUsers] = useState<User[]>(db.users);
+  const [users, setUsers] = useState<User[]>([]);
   const [newUser, setNewUser] = useState<User>(emptyUser);
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
-  const enrolled = users.filter((usr) =>
-    enrollments.some(
-      (enrollment) => enrollment.user === usr._id && enrollment.course === courseId,
-    ),
-  );
-  const addPerson = () => {
+  const load = async () => {
+    setUsers(await client.findUsersForCourse(courseId));
+  };
+  useEffect(() => {
+    load();
+  }, [courseId]);
+  const addPerson = async () => {
     if (!newUser.firstName || !newUser.lastName) return;
-    const user = { ...newUser, _id: crypto.randomUUID() };
-    setUsers([...users, user]);
-    enroll(user._id, courseId);
+    const user = await client.createUser(newUser);
+    await client.enrollIntoCourse(user._id, courseId);
     setNewUser(emptyUser);
+    await load();
   };
   const input = "rounded border border-neutral-300 px-2 py-1 text-sm";
   return (
@@ -74,7 +72,7 @@ export default function PeopleTable() {
           </tr>
         </thead>
         <tbody>
-          {enrolled.map((user) => (
+          {users.map((user) => (
             <tr key={user._id} className="odd:bg-neutral-50">
               <td className="wd-full-name p-2 text-nowrap">
                 <FaUserCircle className="me-2 inline align-middle text-3xl text-neutral-500" />

@@ -36,11 +36,6 @@ export default function Labs() {
             Kambaz
           </Link>
         </li>
-        <li>
-          <a href="https://github.com/SS0739800/webdev-client" id="wd-github" target="_blank" rel="noreferrer">
-            GitHub repository
-          </a>
-        </li>
       </ul>
     </div>
   );
