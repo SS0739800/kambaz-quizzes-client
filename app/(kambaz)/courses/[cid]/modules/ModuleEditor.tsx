@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { FaPlus } from "react-icons/fa";
-import { useParams } from "next/navigation";
-import { useModulesStore } from "../../../store/modulesStore";
 
-export default function ModuleEditor() {
-  const { cid } = useParams();
+export default function ModuleEditor({
+  onAddModule,
+}: {
+  onAddModule: (moduleName: string) => void;
+}) {
   const [show, setShow] = useState(false);
   const [moduleName, setModuleName] = useState("");
-  const addModule = useModulesStore((state) => state.addModule);
   return (
     <>
       <button
@@ -57,7 +57,7 @@ export default function ModuleEditor() {
                 type="button"
                 onClick={() => {
                   if (moduleName.trim() !== "") {
-                    addModule({ name: moduleName, course: String(cid) });
+                    onAddModule(moduleName);
                   }
                   setModuleName("");
                   setShow(false);
