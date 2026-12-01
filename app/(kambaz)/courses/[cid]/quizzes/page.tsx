@@ -1,35 +1,15 @@
 "use client";
-// Quiz list screen (Person 1). Uses fake data until the server is ready.
-// Place this file at: app/.../Courses/[cid]/Quizzes/page.tsx (next to your Assignments folder)
+// Quiz list screen (Person 1), connected to the server.
+// Place at: app/(kambaz)/courses/[cid]/quizzes/page.tsx
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { Quiz, SortKey, totalPoints } from "./types";
+import * as client from "./client";
+import { useQuizStore } from "./store";
 
-// What a quiz looks like (matches the server schema fields we use on this page)
-type Question = { points?: number };
-type Quiz = {
-  _id: string;
-  title: string;
-  published: boolean;
-  availableDate?: string;
-  untilDate?: string;
-  dueDate?: string;
-  questions: Question[];
-};
-type SortKey = "title" | "dueDate" | "availableDate";
-
-// TODO: replace with real API data later (findQuizzesForCourse from client.ts)
-const fakeQuizzes: Quiz[] = [
-  { _id: "q1", title: "Q1 - HTML", published: true, availableDate: "2026-11-01",
-    untilDate: "2026-11-30", dueDate: "2026-11-20", questions: [{ points: 5 }, { points: 5 }] },
-  { _id: "q2", title: "Q2 - CSS", published: false, availableDate: "2026-12-01",
-    untilDate: "2026-12-15", dueDate: "2026-12-10", questions: [] },
-  { _id: "q3", title: "Q3 - JavaScript", published: true, availableDate: "2026-10-01",
-    untilDate: "2026-10-15", dueDate: "2026-10-10", questions: [{ points: 10 }] },
-];
-
-// TODO: replace with the real role from your account store, e.g. currentUser.role === "FACULTY"
+// TODO: replace with the real role from your account context, e.g. currentUser?.role === "FACULTY"
 const isFaculty = true;
 
 const formatDate = (d?: string) => (d ? new Date(d).toLocaleDateString() : "—");
@@ -42,37 +22,47 @@ const availability = (quiz: Quiz) => {
   return "Available";
 };
 
-const totalPoints = (quiz: Quiz) =>
-  quiz.questions.reduce((sum, q) => sum + (q.points ?? 0), 0);
-
 export default function QuizzesPage() {
-  const { cid } = useParams();
-  const [quizzes, setQuizzes] = useState<Quiz[]>(fakeQuizzes);
+  const { cid } = useParams<{ cid: string }>();
+  const router = useRouter();
+  const { quizzes, setQuizzes, addQuiz, updateQuiz, removeQuiz } = useQuizStore();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortKey>("title");
+  const [error, setError] = useState("");
 
-  // Students only see published quizzes
-  const visible = quizzes
+  // Load this course's quizzes from the server when the page opens
+  useEffect(() => {
+    client
+      .findQuizzesForCourse(cid)
+      .then(setQuizzes)
+      .catch(() => setError("Could not load quizzes. Is the server running?"));
+  }, [cid, setQuizzes]);
+
+  const visible = [...quizzes]
     .filter((q) => isFaculty || q.published)
     .sort((a, b) => String(a[sortBy] ?? "").localeCompare(String(b[sortBy] ?? "")));
 
-  const addQuiz = () => {
-    // Later: const newQuiz = await client.createQuiz(cid); then router.push to the editor
-    const newQuiz: Quiz = { _id: `q${Date.now()}`, title: "Unnamed Quiz", published: false, questions: [] };
-    setQuizzes([...quizzes, newQuiz]);
+  const handleAddQuiz = async () => {
+    const newQuiz = await client.createQuiz(cid);
+    addQuiz(newQuiz);
+    router.push(`/courses/${cid}/quizzes/${newQuiz._id}/edit`);
   };
 
-  const togglePublish = (qid: string) =>
-    setQuizzes(quizzes.map((q) => (q._id === qid ? { ...q, published: !q.published } : q)));
+  const togglePublish = async (quiz: Quiz) => {
+    const updated = await client.updateQuiz({ ...quiz, published: !quiz.published });
+    updateQuiz(updated);
+    setOpenMenu(null);
+  };
 
-  const deleteQuiz = (qid: string) => {
-    setQuizzes(quizzes.filter((q) => q._id !== qid));
+  const handleDelete = async (qid: string) => {
+    if (!confirm("Delete this quiz?")) return;
+    await client.deleteQuiz(qid);
+    removeQuiz(qid);
     setOpenMenu(null);
   };
 
   return (
     <div className="p-4">
-      {/* Top bar */}
       <div className="flex items-center justify-between mb-4">
         <select
           className="border rounded px-2 py-1"
@@ -84,23 +74,23 @@ export default function QuizzesPage() {
           <option value="availableDate">Sort by available date</option>
         </select>
         {isFaculty && (
-          <button onClick={addQuiz} className="bg-red-600 text-white px-4 py-2 rounded">
+          <button onClick={handleAddQuiz} className="bg-red-600 text-white px-4 py-2 rounded">
             + Quiz
           </button>
         )}
       </div>
 
-      {/* Empty state */}
-      {visible.length === 0 && (
+      {error && <p className="text-red-600 mb-2">{error}</p>}
+
+      {!error && visible.length === 0 && (
         <p className="text-gray-600">No quizzes yet. Click + Quiz to add one.</p>
       )}
 
-      {/* Quiz list */}
       <ul className="border rounded divide-y">
         {visible.map((quiz) => (
           <li key={quiz._id} className="flex items-center justify-between p-3">
             <div>
-              <Link href={`/Kambaz/Courses/${cid}/Quizzes/${quiz._id}`} className="font-semibold">
+              <Link href={`/courses/${cid}/quizzes/${quiz._id}`} className="font-semibold">
                 {quiz.title}
               </Link>
               <div className="text-sm text-gray-600">
@@ -111,26 +101,26 @@ export default function QuizzesPage() {
 
             {isFaculty && (
               <div className="flex items-center gap-3 relative">
-                <button onClick={() => togglePublish(quiz._id)} title="Publish or unpublish">
+                <button onClick={() => togglePublish(quiz)} title="Publish or unpublish">
                   {quiz.published ? "✅" : "🚫"}
                 </button>
                 <button onClick={() => setOpenMenu(openMenu === quiz._id ? null : quiz._id)}>⋮</button>
                 {openMenu === quiz._id && (
                   <div className="absolute right-0 top-8 bg-white border rounded shadow z-10 w-36">
                     <Link
-                      href={`/Kambaz/Courses/${cid}/Quizzes/${quiz._id}`}
+                      href={`/courses/${cid}/quizzes/${quiz._id}`}
                       className="block px-3 py-2 hover:bg-gray-100"
                     >
                       Edit
                     </Link>
                     <button
-                      onClick={() => deleteQuiz(quiz._id)}
+                      onClick={() => handleDelete(quiz._id)}
                       className="block w-full text-left px-3 py-2 hover:bg-gray-100"
                     >
                       Delete
                     </button>
                     <button
-                      onClick={() => { togglePublish(quiz._id); setOpenMenu(null); }}
+                      onClick={() => togglePublish(quiz)}
                       className="block w-full text-left px-3 py-2 hover:bg-gray-100"
                     >
                       {quiz.published ? "Unpublish" : "Publish"}
