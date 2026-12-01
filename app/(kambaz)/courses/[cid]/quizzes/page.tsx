@@ -1,7 +1,137 @@
-export default function Quizzes() {
+"use client";
+// Quiz list screen (Person 1), connected to the server.
+// Place at: app/(kambaz)/courses/[cid]/quizzes/page.tsx
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { Quiz, SortKey, totalPoints } from "./types";
+import * as client from "./client";
+import { useQuizStore } from "./store";
+
+// TODO: replace with the real role from your account context, e.g. currentUser?.role === "FACULTY"
+const isFaculty = true;
+
+const formatDate = (d?: string) => (d ? new Date(d).toLocaleDateString() : "—");
+
+const availability = (quiz: Quiz) => {
+  const now = new Date();
+  if (quiz.availableDate && now < new Date(quiz.availableDate))
+    return `Not available until ${formatDate(quiz.availableDate)}`;
+  if (quiz.untilDate && now > new Date(quiz.untilDate)) return "Closed";
+  return "Available";
+};
+
+export default function QuizzesPage() {
+  const { cid } = useParams<{ cid: string }>();
+  const router = useRouter();
+  const { quizzes, setQuizzes, addQuiz, updateQuiz, removeQuiz } = useQuizStore();
+  const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<SortKey>("title");
+  const [error, setError] = useState("");
+
+  // Load this course's quizzes from the server when the page opens
+  useEffect(() => {
+    client
+      .findQuizzesForCourse(cid)
+      .then(setQuizzes)
+      .catch(() => setError("Could not load quizzes. Is the server running?"));
+  }, [cid, setQuizzes]);
+
+  const visible = [...quizzes]
+    .filter((q) => isFaculty || q.published)
+    .sort((a, b) => String(a[sortBy] ?? "").localeCompare(String(b[sortBy] ?? "")));
+
+  const handleAddQuiz = async () => {
+    const newQuiz = await client.createQuiz(cid);
+    addQuiz(newQuiz);
+    router.push(`/courses/${cid}/quizzes/${newQuiz._id}/edit`);
+  };
+
+  const togglePublish = async (quiz: Quiz) => {
+    const updated = await client.updateQuiz({ ...quiz, published: !quiz.published });
+    updateQuiz(updated);
+    setOpenMenu(null);
+  };
+
+  const handleDelete = async (qid: string) => {
+    if (!confirm("Delete this quiz?")) return;
+    await client.deleteQuiz(qid);
+    removeQuiz(qid);
+    setOpenMenu(null);
+  };
+
   return (
-    <div id="wd-quizzes">
-      <h2>Quizzes</h2>
+    <div className="p-4">
+      <div className="flex items-center justify-between mb-4">
+        <select
+          className="border rounded px-2 py-1"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value as SortKey)}
+        >
+          <option value="title">Sort by name</option>
+          <option value="dueDate">Sort by due date</option>
+          <option value="availableDate">Sort by available date</option>
+        </select>
+        {isFaculty && (
+          <button onClick={handleAddQuiz} className="bg-red-600 text-white px-4 py-2 rounded">
+            + Quiz
+          </button>
+        )}
+      </div>
+
+      {error && <p className="text-red-600 mb-2">{error}</p>}
+
+      {!error && visible.length === 0 && (
+        <p className="text-gray-600">No quizzes yet. Click + Quiz to add one.</p>
+      )}
+
+      <ul className="border rounded divide-y">
+        {visible.map((quiz) => (
+          <li key={quiz._id} className="flex items-center justify-between p-3">
+            <div>
+              <Link href={`/courses/${cid}/quizzes/${quiz._id}`} className="font-semibold">
+                {quiz.title}
+              </Link>
+              <div className="text-sm text-gray-600">
+                {availability(quiz)} | Due {formatDate(quiz.dueDate)} | {totalPoints(quiz)} pts |{" "}
+                {quiz.questions.length} questions
+              </div>
+            </div>
+
+            {isFaculty && (
+              <div className="flex items-center gap-3 relative">
+                <button onClick={() => togglePublish(quiz)} title="Publish or unpublish">
+                  {quiz.published ? "✅" : "🚫"}
+                </button>
+                <button onClick={() => setOpenMenu(openMenu === quiz._id ? null : quiz._id)}>⋮</button>
+                {openMenu === quiz._id && (
+                  <div className="absolute right-0 top-8 bg-white border rounded shadow z-10 w-36">
+                    <Link
+                      href={`/courses/${cid}/quizzes/${quiz._id}`}
+                      className="block px-3 py-2 hover:bg-gray-100"
+                    >
+                      Edit
+                    </Link>
+                    <button
+                      onClick={() => handleDelete(quiz._id)}
+                      className="block w-full text-left px-3 py-2 hover:bg-gray-100"
+                    >
+                      Delete
+                    </button>
+                    <button
+                      onClick={() => togglePublish(quiz)}
+                      className="block w-full text-left px-3 py-2 hover:bg-gray-100"
+                    >
+                      {quiz.published ? "Unpublish" : "Publish"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
