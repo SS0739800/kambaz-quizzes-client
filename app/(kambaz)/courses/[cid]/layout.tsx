@@ -4,8 +4,8 @@ import { useParams, useRouter } from "next/navigation";
 import { FaAlignJustify } from "react-icons/fa6";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
-import { useCoursesStore } from "../../store/coursesStore";
-import { useEnrollmentsStore } from "../../store/enrollmentsStore";
+import * as client from "../client";
+import type { Course } from "../../store/coursesStore";
 import { useAccountContext } from "../../account/AccountContext";
 
 export default function CoursesLayout({
@@ -15,20 +15,24 @@ export default function CoursesLayout({
 }>) {
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
-  const courses = useCoursesStore((state) => state.courses);
-  const course = courses.find((c) => c._id === courseId);
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
+  const [course, setCourse] = useState<Course | undefined>();
+  const [blocked, setBlocked] = useState(false);
   const { currentUser } = useAccountContext();
   const router = useRouter();
   const [showCourseNav, setShowCourseNav] = useState(true);
-  const blocked =
-    !!currentUser &&
-    !enrollments.some(
-      (e) => e.user === currentUser._id && e.course === courseId,
-    );
   useEffect(() => {
-    if (blocked) router.push("/dashboard");
-  }, [blocked, router]);
+    const load = async () => {
+      const courses: Course[] = await client.fetchAllCourses();
+      setCourse(courses.find((c) => c._id === courseId));
+      if (!currentUser) return;
+      const myCourses: Course[] = await client.findMyCourses();
+      if (!myCourses.some((c) => c._id === courseId)) {
+        setBlocked(true);
+        router.push("/dashboard");
+      }
+    };
+    load();
+  }, [courseId, currentUser, router]);
   if (blocked) return null;
   return (
     <div id="wd-courses">

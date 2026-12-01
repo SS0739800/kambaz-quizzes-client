@@ -1,6 +1,5 @@
 "use client";
 import { create } from "zustand";
-import assignmentsJson from "../database/assignments.json";
 
 export type Assignment = {
   _id: string;
@@ -26,20 +25,18 @@ export const emptyAssignment: Assignment = {
 
 type AssignmentsStore = {
   assignments: Assignment[];
+  setAssignments: (assignments: Assignment[]) => void;
   addAssignment: (assignment: Assignment) => void;
   updateAssignment: (assignment: Assignment) => void;
   deleteAssignment: (assignmentId: string) => void;
-  findAssignment: (assignmentId: string) => Assignment | undefined;
 };
 
-export const useAssignmentsStore = create<AssignmentsStore>((set, get) => ({
-  assignments: assignmentsJson as Assignment[],
+export const useAssignmentsStore = create<AssignmentsStore>((set) => ({
+  assignments: [],
+  setAssignments: (assignments) => set({ assignments }),
   addAssignment: (assignment) =>
     set((state) => ({
-      assignments: [
-        ...state.assignments,
-        { ...assignment, _id: crypto.randomUUID() },
-      ],
+      assignments: [...state.assignments, assignment],
     })),
   updateAssignment: (assignment) =>
     set((state) => ({
@@ -51,6 +48,4 @@ export const useAssignmentsStore = create<AssignmentsStore>((set, get) => ({
     set((state) => ({
       assignments: state.assignments.filter((a) => a._id !== assignmentId),
     })),
-  findAssignment: (assignmentId) =>
-    get().assignments.find((a) => a._id === assignmentId),
 }));
