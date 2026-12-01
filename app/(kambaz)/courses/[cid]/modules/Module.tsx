@@ -4,9 +4,13 @@ import { useModulesStore, type CourseModule } from "../../../store/modulesStore"
 
 export default function Module({
   module,
+  onRemoveModule,
+  onUpdateModule,
   children,
 }: {
   module: CourseModule;
+  onRemoveModule: (moduleId: string) => void;
+  onUpdateModule: (module: CourseModule) => void;
   children?: ReactNode;
 }) {
   const updateModule = useModulesStore((state) => state.updateModule);
@@ -20,14 +24,14 @@ export default function Module({
             onChange={(e) => updateModule({ ...module, name: e.target.value })}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
-                updateModule({ ...module, editing: false });
+                onUpdateModule({ ...module, editing: false });
               }
             }}
           />
         ) : (
           <span>{module.name}</span>
         )}
-        <ModuleControlButtons moduleId={module._id} />
+        <ModuleControlButtons moduleId={module._id} deleteModule={onRemoveModule} />
       </div>
       <ul className="wd-lessons m-0 list-none p-0">{children}</ul>
     </li>
