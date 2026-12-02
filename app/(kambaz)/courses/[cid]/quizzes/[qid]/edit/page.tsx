@@ -9,6 +9,7 @@ import { Quiz, totalPoints } from "../../types";
 import Questions from "./Questions";
 import * as client from "../../client";
 import { useQuizStore } from "../../store";
+import { useAccountContext } from "../../../../../account/AccountContext";
 
 type Tab = "details" | "questions";
 
@@ -21,6 +22,8 @@ const inputClass = "border rounded px-2 py-1 w-full";
 export default function QuizEditorPage() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
   const router = useRouter();
+  const { currentUser } = useAccountContext();
+  const isFaculty = currentUser?.role === "FACULTY";
   const updateQuizInStore = useQuizStore((s) => s.updateQuiz);
   const [tab, setTab] = useState<Tab>("details");
   const [quiz, setQuiz] = useState<Quiz | null>(null);
@@ -57,6 +60,7 @@ export default function QuizEditorPage() {
 
   const cancel = () => router.push(listUrl);
 
+  if (!isFaculty) return <p className="p-4">Only faculty can edit quizzes.</p>;
   if (error) return <p className="p-4 text-red-600">{error}</p>;
   if (!quiz) return <p className="p-4">Loading…</p>;
 

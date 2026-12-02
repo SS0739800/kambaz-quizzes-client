@@ -7,9 +7,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Quiz, totalPoints } from "../types";
 import * as client from "../client";
-
-// TODO: replace with the real role from your account store
-const isFaculty = true;
+import { useAccountContext } from "../../../../account/AccountContext";
 
 const quizTypeLabels: Record<string, string> = {
   GRADED_QUIZ: "Graded Quiz",
@@ -30,6 +28,8 @@ const formatDate = (d?: string) => (d ? new Date(d).toLocaleDateString() : "—"
 
 export default function QuizDetailsPage() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
+  const { currentUser } = useAccountContext();
+  const isFaculty = currentUser?.role === "FACULTY";
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [error, setError] = useState("");
   const base = `/courses/${cid}/quizzes/${qid}`;

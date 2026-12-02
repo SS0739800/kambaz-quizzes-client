@@ -8,9 +8,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Quiz, SortKey, totalPoints } from "./types";
 import * as client from "./client";
 import { useQuizStore } from "./store";
-
-// TODO: replace with the real role from your account context, e.g. currentUser?.role === "FACULTY"
-const isFaculty = true;
+import { useAccountContext } from "../../../account/AccountContext";
 
 const formatDate = (d?: string) => (d ? new Date(d).toLocaleDateString() : "—");
 
@@ -25,6 +23,8 @@ const availability = (quiz: Quiz) => {
 export default function QuizzesPage() {
   const { cid } = useParams<{ cid: string }>();
   const router = useRouter();
+  const { currentUser } = useAccountContext();
+  const isFaculty = currentUser?.role === "FACULTY";
   const { quizzes, setQuizzes, addQuiz, updateQuiz, removeQuiz } = useQuizStore();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortKey>("title");
