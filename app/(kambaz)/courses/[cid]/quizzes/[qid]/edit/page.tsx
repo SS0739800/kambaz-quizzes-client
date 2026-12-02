@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Quiz, totalPoints } from "../../types";
+import Questions from "./Questions";
 
 // TODO: replace with real data later: load with client.findQuiz(qid) in a useEffect
 const fakeQuiz: Quiz = {
@@ -87,10 +88,7 @@ export default function QuizEditorPage() {
         </button>
       </div>
 
-      {tab === "questions" && (
-        // Person 2 replaces this placeholder with: <Questions quiz={quiz} setQuiz={setQuiz} />
-        <p className="text-gray-600">Questions editor goes here (Person 2).</p>
-      )}
+      {tab === "questions" && <Questions quiz={quiz} setQuiz={setQuiz} />}
 
       {tab === "details" && (
         <div className="space-y-4">

@@ -3,11 +3,22 @@
 
 export type QuestionType = "MULTIPLE_CHOICE" | "TRUE_FALSE" | "FILL_IN_BLANK";
 
+// One answer choice of a multiple choice question
+export type Choice = {
+  _id: string;
+  text: string;
+  isCorrect: boolean;
+};
+
 export type Question = {
   _id?: string;
   type?: QuestionType;
   title?: string;
   points?: number;
+  question?: string; // question text (HTML from the rich text editor)
+  choices?: Choice[]; // MULTIPLE_CHOICE: exactly one choice has isCorrect = true
+  correctAnswer?: boolean; // TRUE_FALSE
+  possibleAnswers?: string[]; // FILL_IN_BLANK: any of these counts as correct
 };
 
 export type Quiz = {
