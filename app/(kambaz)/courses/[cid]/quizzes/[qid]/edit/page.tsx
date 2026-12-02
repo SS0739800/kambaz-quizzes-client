@@ -1,12 +1,11 @@
 "use client";
-// Quiz Editor screen with Details and Questions tabs (Person 1 owns this file), connected to the server.
-// Place at: app/(kambaz)/courses/[cid]/quizzes/[qid]/edit/page.tsx
-// Person 2 builds the Questions tab in a separate file (Questions.tsx) and it plugs in below.
+
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Quiz, totalPoints } from "../../types";
 import Questions from "./Questions";
+import RichTextEditor from "../../RichTextEditor";
 import * as client from "../../client";
 import { useQuizStore } from "../../store";
 import { useAccountContext } from "../../../../../account/AccountContext";
@@ -99,14 +98,11 @@ export default function QuizEditorPage() {
             placeholder="Quiz title"
           />
 
-          {/* TODO: swap for the rich text (WYSIWYG) editor Person 2 picks */}
           <div>
             <label className="block font-semibold mb-1">Quiz Instructions</label>
-            <textarea
-              className={inputClass}
-              rows={5}
+            <RichTextEditor
               value={quiz.description ?? ""}
-              onChange={(e) => update("description", e.target.value)}
+              onChange={(html) => update("description", html)}
             />
           </div>
 
