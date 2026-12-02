@@ -1,32 +1,12 @@
 "use client";
-// Quiz Details screen (Person 1). Uses a fake quiz until the server is ready.
-// Place at: app/(kambaz)/courses/[cid]/quizzes/[qid]/page.tsx  (rename this file to page.tsx)
+// Quiz Details screen (Person 1), connected to the server.
+// Place at: app/(kambaz)/courses/[cid]/quizzes/[qid]/page.tsx
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Quiz, totalPoints } from "../types";
-
-// TODO: replace with real data later: const quiz = await client.findQuiz(qid)
-const fakeQuiz: Quiz = {
-  _id: "q1",
-  title: "Q1 - HTML",
-  published: true,
-  quizType: "GRADED_QUIZ",
-  assignmentGroup: "QUIZZES",
-  shuffleAnswers: true,
-  timeLimit: 20,
-  multipleAttempts: false,
-  howManyAttempts: 1,
-  showCorrectAnswers: "After submission",
-  accessCode: "",
-  oneQuestionAtATime: true,
-  webcamRequired: false,
-  lockQuestionsAfterAnswering: false,
-  dueDate: "2026-11-20",
-  availableDate: "2026-11-01",
-  untilDate: "2026-11-30",
-  questions: [{ points: 5 }, { points: 5 }],
-};
+import * as client from "../client";
 
 // TODO: replace with the real role from your account store
 const isFaculty = true;
@@ -49,9 +29,20 @@ const yesNo = (value?: boolean) => (value ? "Yes" : "No");
 const formatDate = (d?: string) => (d ? new Date(d).toLocaleDateString() : "—");
 
 export default function QuizDetailsPage() {
-  const { cid, qid } = useParams();
-  const quiz = fakeQuiz;
+  const { cid, qid } = useParams<{ cid: string; qid: string }>();
+  const [quiz, setQuiz] = useState<Quiz | null>(null);
+  const [error, setError] = useState("");
   const base = `/courses/${cid}/quizzes/${qid}`;
+
+  useEffect(() => {
+    client
+      .findQuiz(qid)
+      .then(setQuiz)
+      .catch(() => setError("Could not load this quiz."));
+  }, [qid]);
+
+  if (error) return <p className="p-4 text-red-600">{error}</p>;
+  if (!quiz) return <p className="p-4">Loading…</p>;
 
   const rows: [string, string][] = [
     ["Quiz Type", quizTypeLabels[quiz.quizType ?? "GRADED_QUIZ"]],

@@ -1,68 +1,64 @@
 "use client";
-// Quiz Editor screen with Details and Questions tabs (Person 1 owns this file).
-// Place at: app/(kambaz)/courses/[cid]/quizzes/[qid]/edit/page.tsx  (rename this file to page.tsx)
+// Quiz Editor screen with Details and Questions tabs (Person 1 owns this file), connected to the server.
+// Place at: app/(kambaz)/courses/[cid]/quizzes/[qid]/edit/page.tsx
 // Person 2 builds the Questions tab in a separate file (Questions.tsx) and it plugs in below.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Quiz, totalPoints } from "../../types";
 import Questions from "./Questions";
-
-// TODO: replace with real data later: load with client.findQuiz(qid) in a useEffect
-const fakeQuiz: Quiz = {
-  _id: "q1",
-  title: "Q1 - HTML",
-  description: "A short quiz on HTML basics.",
-  published: false,
-  quizType: "GRADED_QUIZ",
-  assignmentGroup: "QUIZZES",
-  shuffleAnswers: true,
-  timeLimit: 20,
-  multipleAttempts: false,
-  howManyAttempts: 1,
-  showCorrectAnswers: "After submission",
-  accessCode: "",
-  oneQuestionAtATime: true,
-  webcamRequired: false,
-  lockQuestionsAfterAnswering: false,
-  dueDate: "2026-11-20",
-  availableDate: "2026-11-01",
-  untilDate: "2026-11-30",
-  questions: [{ points: 5 }, { points: 5 }],
-};
+import * as client from "../../client";
+import { useQuizStore } from "../../store";
 
 type Tab = "details" | "questions";
+
+// Dates from MongoDB look like "2026-11-20T00:00:00.000Z"; date inputs need "2026-11-20"
+const toDateInput = (d?: string) => (d ? d.slice(0, 10) : "");
 
 const labelClass = "font-semibold text-right pt-1";
 const inputClass = "border rounded px-2 py-1 w-full";
 
 export default function QuizEditorPage() {
-  const { cid, qid } = useParams();
+  const { cid, qid } = useParams<{ cid: string; qid: string }>();
   const router = useRouter();
+  const updateQuizInStore = useQuizStore((s) => s.updateQuiz);
   const [tab, setTab] = useState<Tab>("details");
-  const [quiz, setQuiz] = useState<Quiz>(fakeQuiz);
+  const [quiz, setQuiz] = useState<Quiz | null>(null);
+  const [error, setError] = useState("");
+
+  // Load the quiz from the server when the page opens
+  useEffect(() => {
+    client
+      .findQuiz(qid)
+      .then(setQuiz)
+      .catch(() => setError("Could not load this quiz."));
+  }, [qid]);
 
   // Change one field of the quiz, e.g. update("title", "New title")
   const update = <K extends keyof Quiz>(key: K, value: Quiz[K]) =>
-    setQuiz({ ...quiz, [key]: value });
+    setQuiz((prev) => (prev ? { ...prev, [key]: value } : prev));
 
   const listUrl = `/courses/${cid}/quizzes`;
   const detailsUrl = `/courses/${cid}/quizzes/${qid}`;
 
-  const save = () => {
-    // TODO: later: await client.updateQuiz(quiz); and update the Zustand store
-    console.log("Saving quiz", quiz);
+  const save = async () => {
+    if (!quiz) return;
+    const saved = await client.updateQuiz(quiz);
+    updateQuizInStore(saved);
     router.push(detailsUrl);
   };
 
-  const saveAndPublish = () => {
-    const published = { ...quiz, published: true };
-    // TODO: later: await client.updateQuiz(published);
-    console.log("Saving and publishing quiz", published);
+  const saveAndPublish = async () => {
+    if (!quiz) return;
+    const saved = await client.updateQuiz({ ...quiz, published: true });
+    updateQuizInStore(saved);
     router.push(listUrl);
   };
 
   const cancel = () => router.push(listUrl);
+
+  if (error) return <p className="p-4 text-red-600">{error}</p>;
+  if (!quiz) return <p className="p-4">Loading…</p>;
 
   return (
     <div className="p-4 max-w-3xl">
@@ -241,7 +237,7 @@ export default function QuizEditorPage() {
                 <input
                   type="date"
                   className={inputClass}
-                  value={quiz.dueDate ?? ""}
+                  value={toDateInput(quiz.dueDate)}
                   onChange={(e) => update("dueDate", e.target.value)}
                 />
               </label>
@@ -251,7 +247,7 @@ export default function QuizEditorPage() {
                   <input
                     type="date"
                     className={inputClass}
-                    value={quiz.availableDate ?? ""}
+                    value={toDateInput(quiz.availableDate)}
                     onChange={(e) => update("availableDate", e.target.value)}
                   />
                 </label>
@@ -260,7 +256,7 @@ export default function QuizEditorPage() {
                   <input
                     type="date"
                     className={inputClass}
-                    value={quiz.untilDate ?? ""}
+                    value={toDateInput(quiz.untilDate)}
                     onChange={(e) => update("untilDate", e.target.value)}
                   />
                 </label>
