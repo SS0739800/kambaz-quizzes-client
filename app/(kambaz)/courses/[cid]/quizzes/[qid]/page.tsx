@@ -7,9 +7,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Quiz, totalPoints } from "../types";
 import * as client from "../client";
-
-// TODO: replace with the real role from your account store
-const isFaculty = true;
+import { useAccountContext } from "../../../../account/AccountContext";
 
 const quizTypeLabels: Record<string, string> = {
   GRADED_QUIZ: "Graded Quiz",
@@ -32,6 +30,8 @@ export default function QuizDetailsPage() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [error, setError] = useState("");
+  const { currentUser } = useAccountContext();
+  const isFaculty = currentUser?.role === "FACULTY";
   const base = `/courses/${cid}/quizzes/${qid}`;
 
   useEffect(() => {
