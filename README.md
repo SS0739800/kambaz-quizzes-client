@@ -8,9 +8,9 @@ Kambaz Quizzes adds a **Quizzes** section to Kambaz, the course's learning manag
 
 | Name | Section | GitHub | Main area |
 | --- | --- | --- | --- |
-| Ruchira Ravindra Karle | CS 5610 · Section __ | [@ruchirakarle](https://github.com/ruchirakarle) | Quiz list, quiz details, quiz editor (Details tab), quiz API routes |
-| Ansh Sumeet Sarin | CS 5610 · Section __ | [@anshsarin13](https://github.com/anshsarin13) | Questions tab and the three question editors |
-| Sudaiv Shailesh Shetty | CS 5610 · Section __ | [@SS0739800](https://github.com/SS0739800) | Project setup, server integration, taking quizzes and grading |
+| Ruchira Ravindra Karle | CS 5610 · Section 02 | [@ruchirakarle](https://github.com/ruchirakarle) | Quiz list, quiz details, quiz editor (Details tab), quiz API routes |
+| Ansh Sumeet Sarin | CS 5610 · Section 02 | [@anshsarin13](https://github.com/anshsarin13) | Questions tab and the three question editors |
+| Sudaiv Shailesh Shetty | CS 5610 · Section 02 | [@SS0739800](https://github.com/SS0739800) | Project setup, server integration, taking quizzes and grading |
 
 ## Links
 
