@@ -3,11 +3,20 @@
 
 export type QuestionType = "MULTIPLE_CHOICE" | "TRUE_FALSE" | "FILL_IN_BLANK";
 
+export type Choice = {
+  text: string;
+  correct: boolean;
+};
+
 export type Question = {
   _id?: string;
   type?: QuestionType;
   title?: string;
   points?: number;
+  question?: string;
+  choices?: Choice[];
+  correctAnswer?: boolean;
+  answers?: string[];
 };
 
 export type Quiz = {

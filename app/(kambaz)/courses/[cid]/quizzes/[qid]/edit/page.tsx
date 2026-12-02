@@ -8,6 +8,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Quiz, totalPoints } from "../../types";
 import * as client from "../../client";
 import { useQuizStore } from "../../store";
+import Questions from "./Questions";
 
 type Tab = "details" | "questions";
 
@@ -83,10 +84,7 @@ export default function QuizEditorPage() {
         </button>
       </div>
 
-      {tab === "questions" && (
-        // Person 2 replaces this placeholder with: <Questions quiz={quiz} setQuiz={setQuiz} />
-        <p className="text-gray-600">Questions editor goes here (Person 2).</p>
-      )}
+      {tab === "questions" && <Questions quiz={quiz} setQuiz={setQuiz} />}
 
       {tab === "details" && (
         <div className="space-y-4">
