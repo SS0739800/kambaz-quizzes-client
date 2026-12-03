@@ -8,6 +8,7 @@ import { useParams, useRouter } from "next/navigation";
 import { Quiz, SortKey, totalPoints } from "./types";
 import * as client from "./client";
 import { useQuizStore } from "./store";
+import * as attemptsClient from "./attemptsClient";
 import { useAccountContext } from "../../../account/AccountContext";
 
 const formatDate = (d?: string) => (d ? new Date(d).toLocaleDateString() : "—");
@@ -29,6 +30,7 @@ export default function QuizzesPage() {
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortKey>("title");
   const [error, setError] = useState("");
+  const [lastScores, setLastScores] = useState<Record<string, string>>({});
 
   // Load this course's quizzes from the server when the page opens
   useEffect(() => {
@@ -37,6 +39,20 @@ export default function QuizzesPage() {
       .then(setQuizzes)
       .catch(() => setError("Could not load quizzes. Is the server running?"));
   }, [cid, setQuizzes]);
+
+  useEffect(() => {
+    if (!currentUser || isFaculty) return;
+    const loadScores = async () => {
+      const scores: Record<string, string> = {};
+      for (const quiz of quizzes) {
+        const attempts = await attemptsClient.findMyAttempts(quiz._id);
+        const last = attempts[attempts.length - 1];
+        if (last) scores[quiz._id] = `${last.score} / ${last.total}`;
+      }
+      setLastScores(scores);
+    };
+    loadScores();
+  }, [quizzes, currentUser, isFaculty]);
 
   const visible = [...quizzes]
     .filter((q) => isFaculty || q.published)
@@ -96,6 +112,7 @@ export default function QuizzesPage() {
               <div className="text-sm text-gray-600">
                 {availability(quiz)} | Due {formatDate(quiz.dueDate)} | {totalPoints(quiz)} pts |{" "}
                 {quiz.questions.length} questions
+                {lastScores[quiz._id] && ` | Last score: ${lastScores[quiz._id]}`}
               </div>
             </div>
 
