@@ -1,14 +1,14 @@
 "use client";
-// Quiz Editor screen with Details and Questions tabs (Person 1 owns this file), connected to the server.
-// Place at: app/(kambaz)/courses/[cid]/quizzes/[qid]/edit/page.tsx
-// Person 2 builds the Questions tab in a separate file (Questions.tsx) and it plugs in below.
+
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Quiz, totalPoints } from "../../types";
 import Questions from "./Questions";
+import RichTextEditor from "../../RichTextEditor";
 import * as client from "../../client";
 import { useQuizStore } from "../../store";
+import { useAccountContext } from "../../../../../account/AccountContext";
 
 type Tab = "details" | "questions";
 
@@ -21,6 +21,8 @@ const inputClass = "border rounded px-2 py-1 w-full";
 export default function QuizEditorPage() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
   const router = useRouter();
+  const { currentUser } = useAccountContext();
+  const isFaculty = currentUser?.role === "FACULTY";
   const updateQuizInStore = useQuizStore((s) => s.updateQuiz);
   const [tab, setTab] = useState<Tab>("details");
   const [quiz, setQuiz] = useState<Quiz | null>(null);
@@ -57,6 +59,7 @@ export default function QuizEditorPage() {
 
   const cancel = () => router.push(listUrl);
 
+  if (!isFaculty) return <p className="p-4">Only faculty can edit quizzes.</p>;
   if (error) return <p className="p-4 text-red-600">{error}</p>;
   if (!quiz) return <p className="p-4">Loading…</p>;
 
@@ -95,14 +98,11 @@ export default function QuizEditorPage() {
             placeholder="Quiz title"
           />
 
-          {/* TODO: swap for the rich text (WYSIWYG) editor Person 2 picks */}
           <div>
             <label className="block font-semibold mb-1">Quiz Instructions</label>
-            <textarea
-              className={inputClass}
-              rows={5}
+            <RichTextEditor
               value={quiz.description ?? ""}
-              onChange={(e) => update("description", e.target.value)}
+              onChange={(html) => update("description", html)}
             />
           </div>
 

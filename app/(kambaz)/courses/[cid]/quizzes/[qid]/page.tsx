@@ -28,10 +28,10 @@ const formatDate = (d?: string) => (d ? new Date(d).toLocaleDateString() : "—"
 
 export default function QuizDetailsPage() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
-  const [quiz, setQuiz] = useState<Quiz | null>(null);
-  const [error, setError] = useState("");
   const { currentUser } = useAccountContext();
   const isFaculty = currentUser?.role === "FACULTY";
+  const [quiz, setQuiz] = useState<Quiz | null>(null);
+  const [error, setError] = useState("");
   const base = `/courses/${cid}/quizzes/${qid}`;
 
   useEffect(() => {

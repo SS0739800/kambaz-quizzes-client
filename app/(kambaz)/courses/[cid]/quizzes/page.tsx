@@ -24,12 +24,12 @@ const availability = (quiz: Quiz) => {
 export default function QuizzesPage() {
   const { cid } = useParams<{ cid: string }>();
   const router = useRouter();
+  const { currentUser } = useAccountContext();
+  const isFaculty = currentUser?.role === "FACULTY";
   const { quizzes, setQuizzes, addQuiz, updateQuiz, removeQuiz } = useQuizStore();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortKey>("title");
   const [error, setError] = useState("");
-  const { currentUser } = useAccountContext();
-  const isFaculty = currentUser?.role === "FACULTY";
   const [lastScores, setLastScores] = useState<Record<string, string>>({});
 
   // Load this course's quizzes from the server when the page opens
