@@ -11,9 +11,9 @@ const team = [
 const links = [
   { label: "Client repository (Next.js)", href: "https://github.com/SS0739800/kambaz-quizzes-client" },
   { label: "Server repository (Node/Express)", href: "https://github.com/SS0739800/kambaz-quizzes-server" },
-  // TODO: add once deployed
-  // { label: "Live app (Vercel)", href: "https://..." },
-  // { label: "API server (Render)", href: "https://..." },
+  { label: "Design and user document", href: "https://github.com/SS0739800/kambaz-quizzes-client/blob/main/DESIGN.md" },
+  { label: "Live app (Vercel)", href: "https://kambaz-quizzes-client-xi.vercel.app" },
+  { label: "API server (Render)", href: "https://kambaz-quizzes-server-zxtu.onrender.com/lab6/status" },
 ];
 
 export default function LandingPage() {
@@ -56,7 +56,7 @@ export default function LandingPage() {
         ))}
       </ul>
 
-      <h2 className="text-xl font-semibold mb-3">Source code</h2>
+      <h2 className="text-xl font-semibold mb-3">Links</h2>
       <ul className="list-disc pl-6 space-y-1">
         {links.map((link) => (
           <li key={link.href}>
