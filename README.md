@@ -1,165 +1,80 @@
-# Kambaz Quizzes
+# Kambaz Quizzes (client)
 
-**CS 5610 · Web Development · Fall 2026 · Final Project**
+Final project for CS 5610 Web Development, Fall 2026, Section 02.
 
-Kambaz Quizzes adds a **Quizzes** section to Kambaz, the course's learning management system inspired by Canvas. Faculty can create, edit, preview, and publish quizzes with three question types. Students can take published quizzes, get graded automatically, and review their last attempt.
+We picked the Kambaz Quizzes option, so this repo is our Kambaz app from the labs with a Quizzes section added to each course. It works a lot like Quizzes in Canvas. Faculty build quizzes with multiple choice, true/false, and fill in the blank questions, and students take them and get graded right away.
+
+The server code is in a separate repo: [kambaz-quizzes-server](https://github.com/SS0739800/kambaz-quizzes-server)
+
+Live app: _coming soon_
+API: _coming soon_
 
 ## Team
 
-| Name | Section | GitHub | Main area |
-| --- | --- | --- | --- |
-| Ruchira Ravindra Karle | CS 5610 · Section 02 | [@ruchirakarle](https://github.com/ruchirakarle) | Quiz list, quiz details, quiz editor (Details tab), quiz API routes |
-| Ansh Sumeet Sarin | CS 5610 · Section 02 | [@anshsarin13](https://github.com/anshsarin13) | Questions tab and the three question editors |
-| Sudaiv Shailesh Shetty | CS 5610 · Section 02 | [@SS0739800](https://github.com/SS0739800) | Project setup, server integration, taking quizzes and grading |
+- Ruchira Ravindra Karle ([@ruchirakarle](https://github.com/ruchirakarle)) – quiz list, quiz details page, quiz editor (Details tab), quiz routes on the server
+- Ansh Sumeet Sarin ([@anshsarin13](https://github.com/anshsarin13)) – Questions tab and the three question editors
+- Sudaiv Shailesh Shetty ([@SS0739800](https://github.com/SS0739800)) – repo and server setup, MongoDB, taking quizzes, grading, attempts
 
-## Links
+All three of us are in Section 02.
 
-- **Client repository:** https://github.com/SS0739800/kambaz-quizzes-client
-- **Server repository:** https://github.com/SS0739800/kambaz-quizzes-server
-- **Live app (Vercel):** _add after deployment_
-- **API server (Render):** _add after deployment_
+## What you can do
 
-## Features
+If you sign in as **faculty**, you can:
 
-### Faculty
+- add a quiz with + Quiz and fill in its settings (time limit, attempts, access code, dates, and the rest)
+- write the instructions and questions with a rich text editor
+- publish or unpublish a quiz, sort the list, or delete a quiz
+- preview a quiz to see what students see. Preview answers get graded but aren't saved.
 
-- See all quizzes for a course, with availability (Closed, Available, or Not available until a date), due date, points, and number of questions.
-- Create a quiz with **+ Quiz**, then edit it, publish or unpublish it, sort the list, or delete it.
-- Edit quiz settings: title, rich text instructions, quiz type, assignment group, shuffle answers, time limit, multiple attempts and how many, show correct answers, access code, one question at a time, webcam required, lock questions after answering, and due, available, and until dates.
-- Add, edit, and delete questions of three types: **multiple choice**, **true/false**, and **fill in the blank**. Total points update automatically.
-- Preview a quiz the way students see it.
+If you sign in as a **student**, you can:
 
-### Students
+- enroll in a course and see its published quizzes
+- take a quiz (with the access code, if it has one) and see your score right after, with right answers in green and wrong ones in red
+- retake it if the quiz allows more than one attempt
+- come back later and see your last attempt and score. You can't change answers you already submitted.
 
-- See only published quizzes for the courses they are enrolled in.
-- Start a quiz, answer the questions, and submit.
-- See their score, with correct answers marked green and wrong answers marked red.
-- Retake a quiz only if multiple attempts are allowed, up to the limit.
+## Running it locally
 
-## Tech stack
+You'll need Node.js. Clone this repo and the server repo into the same folder, then start the server first (its README has the steps).
 
-| Part | Technology |
-| --- | --- |
-| Client | Next.js, React, TypeScript, Tailwind CSS, Zustand, react-quill-new (rich text) |
-| Server | Node.js, Express, TypeScript (tsx), express-session |
-| Database | In-memory data for now; MongoDB to be added |
-| Hosting | Vercel (client), Render (server) |
-
-## Project structure
-
-### Client (quiz files)
-
-```
-app/(kambaz)/page.tsx                      Project landing page
-app/(kambaz)/courses/[cid]/quizzes/
-  page.tsx                                 Quiz list
-  types.ts                                 Shared Quiz and Question types
-  client.ts                                API calls to the server
-  store.ts                                 Zustand store for quizzes
-  RichTextEditor.tsx                       Rich text editor component
-  [qid]/
-    page.tsx                               Quiz details
-    edit/
-      page.tsx                             Quiz editor (Details and Questions tabs)
-      Questions.tsx                        Questions tab
-      components/                          Multiple choice, true/false, and fill in the blank editors
-```
-
-### Server (quiz files)
-
-```
-index.ts                                   Registers all routes
-Kambaz/Quizzes/
-  dao.ts                                   Quiz data functions
-  routes.ts                                Quiz API routes
-Kambaz/Database/
-  index.ts                                 In-memory data
-  quizzes.json                             Starting quiz data (empty)
-```
-
-## API routes
-
-| Method | URL | Description | Who can use it |
-| --- | --- | --- | --- |
-| GET | `/api/courses/:courseId/quizzes` | List a course's quizzes (students get published ones only) | Everyone |
-| POST | `/api/courses/:courseId/quizzes` | Create a quiz with default settings | Faculty |
-| GET | `/api/quizzes/:quizId` | Get one quiz with its questions | Everyone |
-| PUT | `/api/quizzes/:quizId` | Update a quiz's settings, questions, or published status | Faculty |
-| DELETE | `/api/quizzes/:quizId` | Delete a quiz | Faculty |
-
-Attempt routes for taking quizzes and grading are listed in the server repository.
-
-## Running locally
-
-You need Node.js and npm. Clone both repositories into the same folder.
-
-### 1. Server
+Then in this folder:
 
 ```bash
-cd kambaz-quizzes-server
 npm install
 ```
 
-Create a `.env` file in the server folder:
-
-```
-SERVER_ENV=development
-CLIENT_URL=http://localhost:3000
-SERVER_URL=http://localhost:4000
-SESSION_SECRET=<any secret phrase>
-```
-
-Start it:
-
-```bash
-npm run dev
-```
-
-The server runs at http://localhost:4000.
-
-### 2. Client
-
-In a second terminal:
-
-```bash
-cd kambaz-quizzes-client
-npm install
-```
-
-Create a `.env.local` file in the client folder:
+Make a `.env.local` file next to `package.json` with:
 
 ```
 NEXT_PUBLIC_HTTP_SERVER=http://localhost:4000
 ```
 
-Start it:
+and start it:
 
 ```bash
 npm run dev
 ```
 
-Open http://localhost:3000. Sign in as a faculty user (for example `iron_man`) or sign up as a new faculty or student user.
+The app is at http://localhost:3000. You can sign in as `iron_man` / `stark123` to try the faculty side, or sign up a new account and pick Student.
 
-### Troubleshooting
+## Where the quiz code is
 
-- **Requests go to `/undefined/api/...`:** the client isn't reading `.env.local`. Make sure the file is directly inside the client folder, then restart `npm run dev`.
-- **`EADDRINUSE: address already in use :::4000`:** another server is already running. Stop it with Ctrl + C, or on Windows run `netstat -ano | findstr :4000` and `taskkill /PID <number> /F`.
-- **"Cannot find module" after pulling:** run `npm install` again, since a teammate may have added a package.
+Everything for quizzes is under `app/(kambaz)/courses/[cid]/quizzes/`:
 
-## How we work with Git
+- `page.tsx` – the quiz list
+- `[qid]/page.tsx` – quiz details
+- `[qid]/edit/page.tsx` – the editor, with `Questions.tsx` and the question editors in `components/`
+- `client.ts` and `attemptsClient.ts` – calls to the server
+- `store.ts` – Zustand store
+- `types.ts` – the Quiz and Question types we all share
 
-Each person works on their own branch and merges into `main` through a pull request.
+The landing page with our names and links is `app/(kambaz)/page.tsx`.
 
-```bash
-git checkout main
-git pull
-git checkout <your-branch>
-git merge main
-```
+## Things that tripped us up
 
-Never commit `.env` or `.env.local` files.
+- If sign-in requests go to `/undefined/api/...`, Next isn't picking up `.env.local`. Make sure it's in the main client folder (not inside `app`) and restart `npm run dev`.
+- After pulling someone else's changes, run `npm install` again. We hit a "Cannot find module" error from a package one of us had added.
 
-## Notes
+## Built with
 
-- Data is stored in memory for now, so quizzes reset when the server restarts. MongoDB will replace this; only the `dao.ts` files change.
-- Quiz instructions and question text are saved as HTML from the rich text editor.
+Next.js, React, TypeScript, Tailwind, Zustand, react-quill-new, and on the server side Node, Express, and MongoDB.
