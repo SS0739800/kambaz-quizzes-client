@@ -1,6 +1,5 @@
 "use client";
-// Quiz list screen (Person 1), connected to the server.
-// Place at: app/(kambaz)/courses/[cid]/quizzes/page.tsx
+
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -21,6 +20,12 @@ const availability = (quiz: Quiz) => {
   return "Available";
 };
 
+const sortOptions: { key: SortKey; label: string }[] = [
+  { key: "title", label: "Sort by name" },
+  { key: "dueDate", label: "Sort by due date" },
+  { key: "availableDate", label: "Sort by available date" },
+];
+
 export default function QuizzesPage() {
   const { cid } = useParams<{ cid: string }>();
   const router = useRouter();
@@ -40,6 +45,7 @@ export default function QuizzesPage() {
       .catch(() => setError("Could not load quizzes. Is the server running?"));
   }, [cid, setQuizzes]);
 
+  // Students: load the score from their last attempt of each quiz
   useEffect(() => {
     if (!currentUser || isFaculty) return;
     const loadScores = async () => {
@@ -77,6 +83,11 @@ export default function QuizzesPage() {
     setOpenMenu(null);
   };
 
+  const handleSort = (key: SortKey) => {
+    setSortBy(key);
+    setOpenMenu(null);
+  };
+
   return (
     <div className="p-4">
       <div className="flex items-center justify-between mb-4">
@@ -85,9 +96,11 @@ export default function QuizzesPage() {
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortKey)}
         >
-          <option value="title">Sort by name</option>
-          <option value="dueDate">Sort by due date</option>
-          <option value="availableDate">Sort by available date</option>
+          {sortOptions.map((option) => (
+            <option key={option.key} value={option.key}>
+              {option.label}
+            </option>
+          ))}
         </select>
         {isFaculty && (
           <button onClick={handleAddQuiz} className="bg-red-600 text-white px-4 py-2 rounded">
@@ -99,7 +112,9 @@ export default function QuizzesPage() {
       {error && <p className="text-red-600 mb-2">{error}</p>}
 
       {!error && visible.length === 0 && (
-        <p className="text-gray-600">No quizzes yet. Click + Quiz to add one.</p>
+        <p className="text-gray-600">
+          {isFaculty ? "No quizzes yet. Click + Quiz to add one." : "No quizzes available yet."}
+        </p>
       )}
 
       <ul className="border rounded divide-y">
@@ -123,7 +138,7 @@ export default function QuizzesPage() {
                 </button>
                 <button onClick={() => setOpenMenu(openMenu === quiz._id ? null : quiz._id)}>⋮</button>
                 {openMenu === quiz._id && (
-                  <div className="absolute right-0 top-8 bg-white border rounded shadow z-10 w-36">
+                  <div className="absolute right-0 top-8 bg-white border rounded shadow z-10 w-52">
                     <Link
                       href={`/courses/${cid}/quizzes/${quiz._id}`}
                       className="block px-3 py-2 hover:bg-gray-100"
@@ -142,6 +157,19 @@ export default function QuizzesPage() {
                     >
                       {quiz.published ? "Unpublish" : "Publish"}
                     </button>
+                    {/* Sort options inside the context menu, as the rubric asks */}
+                    <div className="border-t">
+                      {sortOptions.map((option) => (
+                        <button
+                          key={option.key}
+                          onClick={() => handleSort(option.key)}
+                          className="block w-full text-left px-3 py-2 hover:bg-gray-100"
+                        >
+                          {sortBy === option.key ? "✓ " : ""}
+                          {option.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
