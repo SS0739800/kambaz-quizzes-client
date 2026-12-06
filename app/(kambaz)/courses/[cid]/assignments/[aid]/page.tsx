@@ -38,8 +38,8 @@ export default function AssignmentEditor() {
       const created = await client.createAssignmentForCourse(courseId, assignment);
       addAssignment(created);
     } else {
-      const saved = await client.updateAssignment(assignment);
-      updateAssignment(saved);
+      await client.updateAssignment(assignment);
+      updateAssignment(assignment);
     }
     router.push(assignmentsList);
   };

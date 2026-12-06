@@ -17,7 +17,8 @@ export default function Profile() {
   }, [currentUser, router]);
   const updateProfile = async () => {
     if (!profile) return;
-    const user = await client.updateUser(profile);
+    const { password, ...rest } = profile;
+    const user = await client.updateUser(password ? profile : rest);
     setCurrentUser(user);
   };
   const signout = async () => {
@@ -42,7 +43,7 @@ export default function Profile() {
         type="password"
         placeholder="password"
         className={`wd-password ${input}`}
-        value={profile.password}
+        value={profile.password ?? ""}
         onChange={(e) => setProfile({ ...profile, password: e.target.value })}
       />
       <input
