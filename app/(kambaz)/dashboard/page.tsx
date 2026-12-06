@@ -107,7 +107,7 @@ export default function Dashboard() {
       <input
         type="date"
         className={`${input} mb-3`}
-        value={course.startDate}
+        value={course.startDate?.slice(0, 10)}
         onChange={(e) => setCourse({ ...course, startDate: e.target.value })}
         id="wd-course-start-date"
       />
