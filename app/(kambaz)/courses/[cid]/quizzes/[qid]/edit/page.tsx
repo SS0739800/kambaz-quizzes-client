@@ -2,7 +2,7 @@
 
 
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Quiz, totalPoints } from "../../types";
 import Questions from "./Questions";
 import RichTextEditor from "../../RichTextEditor";
@@ -24,7 +24,10 @@ export default function QuizEditorPage() {
   const { currentUser } = useAccountContext();
   const isFaculty = currentUser?.role === "FACULTY";
   const updateQuizInStore = useQuizStore((s) => s.updateQuiz);
-  const [tab, setTab] = useState<Tab>("details");
+  const searchParams = useSearchParams();
+const [tab, setTab] = useState<Tab>(
+  searchParams.get("tab") === "questions" ? "questions" : "details"
+);
   const [quiz, setQuiz] = useState<Quiz | null>(null);
   const [error, setError] = useState("");
 

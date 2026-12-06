@@ -1,22 +1,27 @@
 "use client";
 
-
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { Quiz, SortKey, totalPoints } from "./types";
+import { Quiz, SortKey, totalPoints, formatDate, toLocalDay } from "./types";
 import * as client from "./client";
 import { useQuizStore } from "./store";
 import * as attemptsClient from "./attemptsClient";
 import { useAccountContext } from "../../../account/AccountContext";
 
-const formatDate = (d?: string) => (d ? new Date(d).toLocaleDateString() : "—");
-
+// Dates are read as local calendar days (see toLocalDay in types.ts),
+// so they don't show one day early in US time zones.
 const availability = (quiz: Quiz) => {
   const now = new Date();
-  if (quiz.availableDate && now < new Date(quiz.availableDate))
+  const available = toLocalDay(quiz.availableDate);
+  const until = toLocalDay(quiz.untilDate);
+  if (available && now < available)
     return `Not available until ${formatDate(quiz.availableDate)}`;
-  if (quiz.untilDate && now > new Date(quiz.untilDate)) return "Closed";
+  if (until) {
+    const endOfUntil = new Date(until);
+    endOfUntil.setHours(23, 59, 59, 999); // open through the whole "until" day
+    if (now > endOfUntil) return "Closed";
+  }
   return "Available";
 };
 
