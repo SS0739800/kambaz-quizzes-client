@@ -48,3 +48,14 @@ export type SortKey = "title" | "dueDate" | "availableDate";
 
 export const totalPoints = (quiz: Quiz) =>
   quiz.questions.reduce((sum, q) => sum + (q.points ?? 0), 0);
+
+// Dates are saved as "YYYY-MM-DD" (MongoDB may add "T00:00:00.000Z").
+// Read them as local calendar days so they don't show one day early.
+export const toLocalDay = (d?: string) => {
+  if (!d) return null;
+  const [y, m, day] = d.slice(0, 10).split("-").map(Number);
+  if (!y || !m || !day) return null;
+  return new Date(y, m - 1, day);
+};
+
+export const formatDate = (d?: string) => toLocalDay(d)?.toLocaleDateString() ?? "—";

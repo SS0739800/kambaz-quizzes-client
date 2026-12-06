@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Quiz, totalPoints } from "../types";
+import { Quiz, totalPoints, formatDate } from "../types";
 import * as client from "../client";
 import { useAccountContext } from "../../../../account/AccountContext";
 
@@ -24,7 +24,7 @@ const groupLabels: Record<string, string> = {
 };
 
 const yesNo = (value?: boolean) => (value ? "Yes" : "No");
-const formatDate = (d?: string) => (d ? new Date(d).toLocaleDateString() : "—");
+
 
 export default function QuizDetailsPage() {
   const { cid, qid } = useParams<{ cid: string; qid: string }>();
