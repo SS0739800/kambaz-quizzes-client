@@ -23,11 +23,18 @@ export default function Results({
   graded: GradedQuiz;
   showCorrect: boolean;
 }) {
+  // only saved attempts have a submit time; a faculty preview does not
+  const submittedAt = (graded as { submittedAt?: string }).submittedAt;
   return (
     <div id="wd-quiz-results" className="space-y-4">
       <p id="wd-quiz-score" className="text-lg font-semibold">
         Score: {graded.score} / {graded.total}
       </p>
+      {submittedAt && (
+        <p id="wd-quiz-submitted" className="text-gray-600">
+          Submitted {new Date(submittedAt).toLocaleString()}
+        </p>
+      )}
       {quiz.questions.map((question, index) => {
         const result = graded.results.find((r) => r.question === question._id);
         const correct = !!result?.correct;

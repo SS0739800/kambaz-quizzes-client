@@ -56,7 +56,7 @@ export default function TakeQuiz() {
   const showCorrect = preview || quiz.showCorrectAnswers !== "Never";
   const questions = quiz.questions;
   const oneAtATime = !!quiz.oneQuestionAtATime;
-  const editUrl = `/courses/${cid}/quizzes/${qid}/edit`;
+  const editUrl = `/courses/${cid}/quizzes/${qid}/edit?tab=questions`;
   const listUrl = `/courses/${cid}/quizzes`;
 
   const start = () => {
@@ -111,6 +111,11 @@ export default function TakeQuiz() {
             Attempts: {attempts.length} of {allowed}
             {lastAttempt && ` · Last score: ${lastAttempt.score} / ${lastAttempt.total}`}
           </p>
+          {lastAttempt?.submittedAt && (
+            <p className="text-gray-600">
+              Last submitted {new Date(lastAttempt.submittedAt).toLocaleString()}
+            </p>
+          )}
           {!currentUser && <p className="text-gray-600">Sign in to take this quiz.</p>}
           {currentUser && attemptsLeft > 0 && (
             <div className="flex flex-wrap items-center gap-2">

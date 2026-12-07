@@ -6,6 +6,7 @@ export default function CourseCard({
   course,
   onEdit,
   onDelete,
+  canEdit,
   enrolled,
   showEnrollment,
   onToggleEnrollment,
@@ -13,6 +14,7 @@ export default function CourseCard({
   course: Course;
   onEdit: () => void;
   onDelete: () => void;
+  canEdit: boolean;
   enrolled: boolean;
   showEnrollment: boolean;
   onToggleEnrollment: () => void;
@@ -44,6 +46,8 @@ export default function CourseCard({
             >
               Go
             </button>
+            {canEdit && (
+            <>
             <button
               type="button"
               id="wd-edit-course-click"
@@ -66,6 +70,8 @@ export default function CourseCard({
             >
               Delete
             </button>
+            </>
+            )}
             {showEnrollment && (
               <button
                 type="button"

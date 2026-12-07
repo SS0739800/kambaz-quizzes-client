@@ -8,12 +8,13 @@ import { emptyUser, useAccountContext } from "../AccountContext";
 export default function Signup() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState("STUDENT");
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
   const signup = async () => {
     if (!username || !password) return;
     const current = await client
-      .signup({ ...emptyUser, username, password })
+      .signup({ ...emptyUser, username, password, role })
       .catch(() => null);
     if (!current) return;
     setCurrentUser(current);
@@ -37,6 +38,16 @@ export default function Signup() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
+      <select
+        id="wd-signup-role"
+        aria-label="Role"
+        className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
+        value={role}
+        onChange={(e) => setRole(e.target.value)}
+      >
+        <option value="STUDENT">Student</option>
+        <option value="FACULTY">Faculty</option>
+      </select>
       <button
         type="button"
         onClick={signup}

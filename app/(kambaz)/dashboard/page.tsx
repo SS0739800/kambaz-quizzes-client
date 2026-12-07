@@ -11,6 +11,7 @@ import { useAccountContext } from "../account/AccountContext";
 
 export default function Dashboard() {
   const { currentUser } = useAccountContext();
+  const isFaculty = currentUser?.role === "FACULTY";
   const courses = useCoursesStore((state) => state.courses);
   const setCourses = useCoursesStore((state) => state.setCourses);
   const [allCourses, setAllCourses] = useState<Course[]>([]);
@@ -66,6 +67,8 @@ export default function Dashboard() {
         )}
       </div>
       <hr />
+      {isFaculty && (
+      <>
       <h5 className="flex flex-wrap items-center gap-2">
         New Course
         <button
@@ -112,6 +115,8 @@ export default function Dashboard() {
         id="wd-course-start-date"
       />
       <hr />
+      </>
+      )}
       <h2 id="wd-dashboard-published">
         Published Courses ({visibleCourses.length})
       </h2>
@@ -126,6 +131,7 @@ export default function Dashboard() {
             course={c}
             onEdit={() => setCourse(c)}
             onDelete={() => onDeleteCourse(c._id)}
+            canEdit={isFaculty}
             enrolled={isEnrolled(c._id)}
             showEnrollment={!!currentUser}
             onToggleEnrollment={() => onToggleEnrollment(c._id)}

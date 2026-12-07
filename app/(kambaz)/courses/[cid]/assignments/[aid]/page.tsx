@@ -7,12 +7,15 @@ import {
   useAssignmentsStore,
   type Assignment,
 } from "../../../../store/assignmentsStore";
+import { useAccountContext } from "../../../../account/AccountContext";
 
 export default function AssignmentEditor() {
   const { cid, aid } = useParams();
   const courseId = String(cid);
   const assignmentId = String(aid);
   const router = useRouter();
+  const { currentUser } = useAccountContext();
+  const isFaculty = currentUser?.role === "FACULTY";
   const existing = useAssignmentsStore((state) =>
     state.assignments.find((a) => a._id === assignmentId),
   );
@@ -197,14 +200,16 @@ export default function AssignmentEditor() {
         >
           Cancel
         </button>
-        <button
-          type="button"
-          id="wd-save"
-          className="rounded bg-red-600 px-3 py-1.5 text-white"
-          onClick={save}
-        >
-          Save
-        </button>
+        {isFaculty && (
+          <button
+            type="button"
+            id="wd-save"
+            className="rounded bg-red-600 px-3 py-1.5 text-white"
+            onClick={save}
+          >
+            Save
+          </button>
+        )}
       </div>
     </div>
   );
