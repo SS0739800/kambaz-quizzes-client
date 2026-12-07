@@ -3,13 +3,14 @@ import Link from "next/link";
 import { FaFileAlt, FaTrash } from "react-icons/fa";
 
 export default function AssignmentItem({
-  cid, aid, title, details, onDelete,
+  cid, aid, title, details, onDelete, canEdit,
 }: {
   cid: string;
   aid: string;
   title: string;
   details: string;
   onDelete: (assignmentId: string) => void;
+  canEdit: boolean;
 }) {
   const [confirming, setConfirming] = useState(false);
   return (
@@ -24,11 +25,13 @@ export default function AssignmentItem({
         </Link>
         <div className="mt-1 text-sm text-neutral-600">{details}</div>
       </div>
-      <FaTrash
-        className="mt-1 shrink-0 cursor-pointer text-red-600"
-        title="Delete assignment"
-        onClick={() => setConfirming(true)}
-      />
+      {canEdit && (
+        <FaTrash
+          className="mt-1 shrink-0 cursor-pointer text-red-600"
+          title="Delete assignment"
+          onClick={() => setConfirming(true)}
+        />
+      )}
       {confirming && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
